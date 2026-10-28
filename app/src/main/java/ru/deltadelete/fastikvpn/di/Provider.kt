@@ -1,4 +1,4 @@
-package ru.deltadelete.fastikvpn.data
+package ru.deltadelete.fastikvpn.di
 
 import android.content.Context
 import dagger.Module

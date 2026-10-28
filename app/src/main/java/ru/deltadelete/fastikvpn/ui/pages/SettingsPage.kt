@@ -1,6 +1,5 @@
 package ru.deltadelete.fastikvpn.ui.pages
 
-import android.app.Application
 import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.animation.core.LinearEasing
@@ -53,9 +52,6 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.application
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alorma.compose.settings.ui.expressive.SettingsButtonGroup
 import com.alorma.compose.settings.ui.expressive.SettingsCheckbox
@@ -63,20 +59,11 @@ import com.alorma.compose.settings.ui.expressive.SettingsGroup
 import com.alorma.compose.settings.ui.expressive.SettingsMenuLink
 import com.alorma.compose.settings.ui.expressive.SettingsRadioButton
 import com.alorma.compose.settings.ui.expressive.SettingsSwitch
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import ru.deltadelete.fastikvpn.R
-import ru.deltadelete.fastikvpn.data.LocaleHelper
-import ru.deltadelete.fastikvpn.data.theme.ThemeRepository
 import ru.deltadelete.fastikvpn.ui.theme.AppTheme
 import ru.deltadelete.fastikvpn.ui.utils.rememberGyroscopeOffset
 import ru.deltadelete.fastikvpn.ui.utils.shaders.WATER_SHADER
-import javax.inject.Inject
+import ru.deltadelete.fastikvpn.viewmodel.pages.SettingsViewModel
 import kotlin.math.PI
 
 @Composable
@@ -421,37 +408,3 @@ fun SettingsGroupScope.SettingsListItem(
 
 data class Language(val tag: String?, val label: String)
 
-@HiltViewModel
-class SettingsViewModel @Inject constructor(
-    application: Application,
-    private val repository: ThemeRepository
-) : AndroidViewModel(application) {
-    val themeState: StateFlow<AppTheme> = repository.themeFlow.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = AppTheme.SYSTEM
-    )
-
-    val supportedLanguages = listOf(
-        Language(null, "System"),
-        Language("en", "English"),
-        Language("ru", "Русский")
-    )
-
-    private val _selectedLanguage = MutableStateFlow(
-        LocaleHelper.getCurrentLanguageTag(application)
-    )
-
-    val selectedLanguage: StateFlow<String?> = _selectedLanguage.asStateFlow()
-
-    fun setTheme(theme: AppTheme) {
-        viewModelScope.launch {
-            repository.saveTheme(theme)
-        }
-    }
-
-    fun setLanguage(tag: String?) {
-        LocaleHelper.setAppLocale(application, tag)
-        _selectedLanguage.value = tag
-    }
-}

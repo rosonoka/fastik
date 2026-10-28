@@ -1,7 +1,6 @@
 package ru.deltadelete.fastikvpn
 
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -28,17 +27,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.HiltAndroidApp
 import kotlinx.serialization.Serializable
 import ru.deltadelete.fastikvpn.ui.pages.HomePage
 import ru.deltadelete.fastikvpn.ui.navigation.BottomBar
 import ru.deltadelete.fastikvpn.ui.pages.SettingsPage
-import ru.deltadelete.fastikvpn.ui.pages.SettingsViewModel
+import ru.deltadelete.fastikvpn.viewmodel.pages.SettingsViewModel
 import ru.deltadelete.fastikvpn.ui.theme.FastikVPNTheme
 import ru.deltadelete.fastikvpn.ui.theme.InterFontFamily
 
