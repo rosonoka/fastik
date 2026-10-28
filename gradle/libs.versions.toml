@@ -9,6 +9,7 @@ activityCompose = "1.13.0"
 kotlin = "2.4.21"
 kotlinxSerializationJson = "1.11.0"
 composeBom = "2026.09.00"
+compose-settings = "3.4.0"
 navigation = "2.10.2"
 icons = "1.7.8"
 datastore = "1.2.1"
@@ -46,6 +47,10 @@ dagger-hilt-android = { group = "com.google.dagger", name = "hilt-android", vers
 dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "hilt" }
 dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+
+composeSettings-ui = { group = "com.github.alorma.compose-settings", name = "ui-tiles", version.ref = "compose-settings" }
+composeSettings-ui-extended = { group = "com.github.alorma.compose-settings", name = "ui-tiles-extended", version.ref = "compose-settings" }
+composeSettings-ui-expressive = { group = "com.github.alorma.compose-settings", name = "ui-tiles-expressive", version.ref = "compose-settings" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

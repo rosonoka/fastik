@@ -14,11 +14,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -28,8 +26,6 @@ import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -38,19 +34,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemElevation
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.MenuItemShapes
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SelectableDropdownMenuItem
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,16 +49,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alorma.compose.settings.ui.expressive.SettingsButtonGroup
+import com.alorma.compose.settings.ui.expressive.SettingsCheckbox
+import com.alorma.compose.settings.ui.expressive.SettingsGroup
+import com.alorma.compose.settings.ui.expressive.SettingsMenuLink
+import com.alorma.compose.settings.ui.expressive.SettingsRadioButton
+import com.alorma.compose.settings.ui.expressive.SettingsSwitch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -84,14 +78,15 @@ import ru.deltadelete.fastikvpn.ui.utils.rememberGyroscopeOffset
 import ru.deltadelete.fastikvpn.ui.utils.shaders.WATER_SHADER
 import javax.inject.Inject
 import kotlin.math.PI
-import kotlin.math.exp
 
 @Composable
 fun SettingsPage(
     viewModel: SettingsViewModel = viewModel()
 ) {
     val currentTheme by viewModel.themeState.collectAsState()
+    val currentThemePlain by remember { derivedStateOf { currentTheme.toPlain() } }
     val themes = AppTheme.entries.filter { !it.isDynamic }
+    val themeNames = AppTheme.entries.associateWith { stringResource(it.translationKey) }
 
     val themeGroupTitle = stringResource(R.string.settings_group_theme)
 
@@ -99,26 +94,28 @@ fun SettingsPage(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Top),
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        /*contentPadding = PaddingValues(16.dp),*/
     ) {
         settingsGroup(themeGroupTitle) {
-            SettingsSegmentedButtonItem(
+            ButtonGroup(
                 title = stringResource(R.string.settings_group_theme_theme_picker_title),
                 options = themes,
-                selectedItemProvider = { _, value -> currentTheme.toPlain() == value },
-                onOptionSelected = { _, value ->
+                selectedItem = currentThemePlain,
+                onOptionSelected = { value ->
                     if (currentTheme.isDynamic) {
                         viewModel.setTheme(value.toDynamic())
                     } else {
                         viewModel.setTheme(value.toPlain())
                     }
                 },
-                nameProvider = { _, value -> stringResource(value.translationKey) },
-                icon = { Icon(imageVector = currentTheme.icon, contentDescription = null) })
+                // Интересно вывалятся ли кишочки, если все таки не будет значения по ключу
+                nameProvider = { value -> themeNames[value].toString() },
+                icon = { Icon(imageVector = currentTheme.icon, contentDescription = null) }
+            )
 
-            SettingsSwitchItem(
+            SwitchItem(
                 title = stringResource(R.string.dynamic_theme_toggle),
-                summary = stringResource(R.string.dynamic_theme_toggle_desc),
+                subtitle = stringResource(R.string.dynamic_theme_toggle_desc),
                 icon = { Icon(Icons.Filled.AutoMode, contentDescription = null) },
                 checked = currentTheme.isDynamic
             ) {
@@ -189,16 +186,13 @@ fun SettingsPage(
                 val infiniteTransition = rememberInfiniteTransition(label = "waves")
                 val time by infiniteTransition.animateFloat(
                     initialValue = 0f,
-                    targetValue = (2 * PI).toFloat(),
+                    targetValue = (4 * PI).toFloat(),
                     animationSpec = infiniteRepeatable(
-                        animation = tween(3000, easing = LinearEasing),
+                        animation = tween(6000, easing = LinearEasing),
                         repeatMode = RepeatMode.Restart
                     ),
                     label = "time"
                 )
-
-                val colorStart = Color.Cyan
-                val colorEnd = Color.Magenta
 
                 SettingsListItem(leadingContent = {
                     Icon(
@@ -231,23 +225,20 @@ fun SettingsPage(
     }
 }
 
-// TODO: Рассмотреть как вариант https://github.com/alorma/Compose-Settings
 fun LazyListScope.settingsGroup(
-    title: String, content: @Composable (SettingsGroupScope.() -> Unit)
+    title: String,
+    enabled: Boolean = true,
+    paddingValues: PaddingValues = PaddingValues(16.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    content: @Composable (SettingsGroupScope.() -> Unit),
 ) {
-    stickyHeader {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
-        )
-    }
     item {
         val scope: SettingsGroupScope = remember { SettingsGroupScopeImpl() }
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+        SettingsGroup(
+            contentPadding = paddingValues,
+            verticalArrangement = verticalArrangement,
+            enabled = enabled,
+            title = { Text(text = title) }
         ) {
             scope.content()
         }
@@ -270,9 +261,10 @@ class SettingsGroupScopeImpl : SettingsGroupScope {
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun SettingsGroupScope.SettingsSwitchItem(
+fun SettingsGroupScope.SwitchItem(
     title: String,
-    summary: String,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
     icon: @Composable () -> Unit,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
@@ -280,76 +272,118 @@ fun SettingsGroupScope.SettingsSwitchItem(
     val index = remember {
         count++
     }
-    SegmentedListItem(
-        supportingContent = { Text(summary, style = MaterialTheme.typography.bodyMedium) },
-        leadingContent = icon,
-        trailingContent = {
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
-        },
-        modifier = Modifier.clickable { onCheckedChange(!checked) },
-        shapes = ListItemDefaults.segmentedShapes(index, count)
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-    }
+    SettingsSwitch(
+        checked,
+        modifier = modifier,
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        icon = icon,
+        title = { Text(title) },
+        subtitle = { Text(subtitle) },
+        onCheckedChange = onCheckedChange,
+    )
 }
 
 @Composable
-fun SettingsGroupScope.SettingsClickableItem(
-    title: String, summary: String, icon: @Composable () -> Unit, onClick: () -> Unit
+@Suppress("unused")
+fun SettingsGroupScope.LinkItem(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit
 ) {
     val index = remember {
         count++
     }
-    SegmentedListItem(
-        supportingContent = { Text(summary, style = MaterialTheme.typography.bodyMedium) },
-        leadingContent = icon,
-        modifier = Modifier.clickable(onClick = onClick),
-        shapes = ListItemDefaults.segmentedShapes(index, count)
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
+    SettingsMenuLink(
+        title = { Text(title) },
+        subtitle = { Text(subtitle) },
+        modifier = modifier,
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        icon = icon,
+        onClick = onClick,
+    )
+}
+
+@Composable
+@Suppress("unused")
+fun SettingsGroupScope.CheckboxItem(
+    checked: Boolean,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
+    enabled: Boolean = true,
+    icon: @Composable (() -> Unit) = {},
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val index = remember {
+        count++
     }
+    SettingsCheckbox(
+        state = checked,
+        modifier = modifier,
+        onCheckedChange = onCheckedChange,
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        title = { Text(title) },
+        subtitle = { Text(subtitle) },
+        enabled = true,
+        icon = icon
+    )
+}
+
+@Composable
+@Suppress("unused")
+fun SettingsGroupScope.RadioItem(
+    checked: Boolean,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
+    enabled: Boolean = true,
+    icon: @Composable (() -> Unit) = {},
+    onClick: () -> Unit,
+) {
+    val index = remember {
+        count++
+    }
+    SettingsRadioButton(
+        checked,
+        modifier = modifier,
+        shapes = ListItemDefaults.segmentedShapes(index, count),
+        enabled = enabled,
+        title = { Text(title) },
+        subtitle = { Text(subtitle) },
+        icon = icon,
+        onClick = onClick,
+    )
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun <T> SettingsGroupScope.SettingsSegmentedButtonItem(
-    title: String,
+inline fun <reified T> SettingsGroupScope.ButtonGroup(
     options: List<T>,
-    selectedItemProvider: (Int, T) -> Boolean,
-    onOptionSelected: (Int, T) -> Unit,
+    title: String,
+    selectedItem: T,
     modifier: Modifier = Modifier,
-    nameProvider: @Composable (Int, T) -> String = { _, value -> value.toString() },
-    icon: @Composable (() -> Unit)? = null
+    subtitle: String = "",
+    noinline onOptionSelected: (T) -> Unit,
+    noinline nameProvider: (T) -> CharSequence = { item -> "$item" },
+    noinline icon: @Composable (() -> Unit)? = null,
 ) {
     val index = remember {
         count++
     }
-    SegmentedListItem(
-        modifier = modifier,
-        leadingContent = icon,
+
+    SettingsButtonGroup(
         shapes = ListItemDefaults.segmentedShapes(index, count),
-        supportingContent = {
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 4.dp),
-            ) {
-                options.forEachIndexed { index, value ->
-                    val isSelected = remember(selectedItemProvider, index, value) { selectedItemProvider(index, value) }
-                    SegmentedButton(
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index, count = options.size
-                        ),
-                        onClick = { onOptionSelected(index, value) },
-                        selected = isSelected
-                    ) {
-                        Text(nameProvider(index, value))
-                    }
-                }
-            }
-        }) {
-        Text(title)
-    }
+        title = { Text(title) },
+        subtitle = { Text(subtitle) },
+        icon = icon,
+        items = options,
+        itemTitleMap = nameProvider,
+        selectedItem = selectedItem,
+        onItemSelected = onOptionSelected,
+        modifier = modifier
+    )
 }
 
 @Composable

@@ -11,6 +11,7 @@ android {
     compileSdk {
         version = release(37)
     }
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "ru.deltadelete.fastikvpn"
@@ -64,6 +65,10 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.dagger.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
+
+    implementation(libs.composeSettings.ui)
+    implementation(libs.composeSettings.ui.extended)
+    implementation(libs.composeSettings.ui.expressive)
 
     ksp(libs.dagger.hilt.compiler)
 
