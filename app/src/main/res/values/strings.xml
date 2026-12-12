@@ -15,4 +15,9 @@
     <string name="dynamic_theme_toggle_desc">Enables Material 3 dynamic colors</string>
     <string name="settings_group_theme_theme_picker_title">Variant</string>
     <string name="language">Language</string>
+    <string name="state_connecting">Connecting...</string>
+    <string name="vpn_channel_name">VPN Status</string>
+    <string name="vpn_notification_title">FastikVPN</string>
+    <string name="vpn_notification_text">VPN-tunnel is on</string>
+    <string name="vpn_notification_stop">Turn off</string>
 </resources>
