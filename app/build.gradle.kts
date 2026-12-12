@@ -1,3 +1,5 @@
+import java.net.URI
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -46,7 +48,27 @@ android {
     }
 }
 
+
+val downloadLibv2ray = tasks.register<DownloadAarTask>(
+    "downloadLibv2ray"
+) {
+    description = "Получает libv2ray.aar"
+    val version = libs.versions.xray.get()
+    aarUrl.set("https://github.com/2dust/AndroidLibXrayLite/releases/download/v${version}/libv2ray.aar")
+    outputFile.set(layout.buildDirectory.file("cached-aar/libv2ray-${version}.aar"))
+}
+
+val downloadLibv2raySources = tasks.register<DownloadAarTask>(
+    "downloadLibv2raySources"
+) {
+    description = "Получает libv2ray-sources.jar"
+    val version = libs.versions.xray.get()
+    aarUrl.set("https://github.com/2dust/AndroidLibXrayLite/releases/download/v${version}/libv2ray-sources.jar")
+    outputFile.set(layout.buildDirectory.file("cached-aar/libv2ray-sources-${version}.jar"))
+}
+
 dependencies {
+    implementation(files(downloadLibv2ray.flatMap { it.outputFile }))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
@@ -87,4 +109,24 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+abstract class DownloadAarTask : DefaultTask() {
+    @get:Input
+    abstract val aarUrl: Property<String>
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun download() {
+        val target = outputFile.get().asFile
+        target.parentFile.mkdirs()
+
+        URI(aarUrl.get()).toURL().openStream().use { input ->
+            target.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+        println("Downloaded AAR to ${target.absolutePath}")
+    }
 }
