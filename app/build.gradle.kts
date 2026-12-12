@@ -70,6 +70,12 @@ dependencies {
     implementation(libs.composeSettings.ui.extended)
     implementation(libs.composeSettings.ui.expressive)
 
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.loggging)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+
     ksp(libs.dagger.hilt.compiler)
 
     testImplementation(libs.junit)

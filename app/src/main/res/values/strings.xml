@@ -20,4 +20,12 @@
     <string name="vpn_notification_title">FastikVPN</string>
     <string name="vpn_notification_text">VPN-tunnel is on</string>
     <string name="vpn_notification_stop">Turn off</string>
+    <string name="error_kind_invalid_server_link">Invalid server deeplink</string>
+    <string name="error_kind_bad_config">Invalid configuration</string>
+    <string name="error_kind_core_start_failed">Failed to start core</string>
+    <string name="error_kind_server_unreachable">Server unreachable</string>
+    <string name="error_kind_unknown">Unknown error</string>
+    <string name="error_kind_tunnel_creation_failed">Failed to create tunnel</string>
+    <string name="title_dialog_error">Error</string>
+    <string name="ok">OK</string>
 </resources>
