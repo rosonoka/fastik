@@ -46,6 +46,16 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // сплиты, потому что все архитектуры в одном apk слишком жирно
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
 }
 
 
