@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FastikVPN</string>
+
     <string name="state_connected">Подключено</string>
     <string name="state_not_connected">Не подключено</string>
     <string name="desc_connect_button">Кнопка подключиться</string>
@@ -21,4 +21,31 @@
     <string name="vpn_notification_title">FastikVPN</string>
     <string name="vpn_notification_text">VPN-туннель включён</string>
     <string name="vpn_notification_stop">Выключить</string>
+    <string name="error_kind_invalid_server_link">Некорректная ссылка от сервера</string>
+    <string name="error_kind_bad_config">Некорректная конфигурация</string>
+    <string name="error_kind_core_start_failed">Не удалось запустить ядро</string>
+    <string name="error_kind_server_unreachable">Сервер недостижим</string>
+    <string name="error_kind_unknown">Неизвестная ошибка</string>
+    <string name="error_kind_tunnel_creation_failed">Не удалось создать туннель</string>
+    <string name="title_dialog_error">Ошибка</string>
+    <string name="ok">ОК</string>
+    <string name="nav_label_connect_page">Подключение</string>
+    <string name="nav_label_subscriptions_page">Подписки</string>
+    <string name="nav_label_settings_page">Настройки</string>
+    <string name="nav_title_subscriptions_page">Подписки</string>
+    <string name="nav_title_settings_page">Настройки</string>
+    <string name="label_stats_address">Адрес</string>
+    <string name="label_stats_time">Время</string>
+    <string name="label_stats_connection">Подключение</string>
+    <string name="unavailable">Недоступно</string>
+    <string name="label_stats_traffic">Трафик</string>
+    <string name="label_stats_download">Загрузка</string>
+    <string name="label_stats_upload">Отправка</string>
+    <string name="label_total">Всего: %s</string>
+    <string name="unit_bytes">Б</string>
+    <string name="unit_kilobytes">КБ</string>
+    <string name="unit_megabytes">МБ</string>
+    <string name="unit_gigabytes">ГБ</string>
+    <string name="unit_terabytes">ТБ</string>
+    <string name="traffic_size_format">%1$s %2$s</string>
 </resources>

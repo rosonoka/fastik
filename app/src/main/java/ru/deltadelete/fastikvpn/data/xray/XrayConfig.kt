@@ -3,7 +3,6 @@ package ru.deltadelete.fastikvpn.data.xray
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class XrayConfig(
@@ -14,8 +13,48 @@ data class XrayConfig(
     @EncodeDefault
     val stats: Stats? = Stats(),
     @EncodeDefault
-    val dns: Dns? = Dns()
-)
+    val dns: Dns? = Dns(),
+    val policy: Policy? = null,
+) {
+    /**
+     * Находит конечный тег outbound-подключения, проходя по цепочке dialerProxy.
+     *
+     * @param startTag Тег начального outbound. Если null, берётся первый элемент из списка outbounds.
+     * @return Тег конечного outbound, который фактически отправляет трафик в сеть, или null, если теги не заданы.
+     */
+    fun resolveTerminalOutboundTag(startTag: String? = null): String? {
+        if (outbounds.isEmpty()) return null
+
+        val outboundByTag = outbounds
+            .filter { !it.tag.isNullOrBlank() }
+            .associateBy { it.tag!! }
+
+        var current: Outbound? = if (startTag != null) {
+            outboundByTag[startTag]
+        } else {
+            outbounds.firstOrNull()
+        }
+
+        val visitedTags = mutableSetOf<String>()
+
+        while (current != null) {
+            val currentTag = current.tag ?: return null
+
+            if (!visitedTags.add(currentTag)) {
+                return currentTag
+            }
+
+            val nextTag = current.streamSettings?.sockopt?.dialerProxy
+            if (nextTag.isNullOrBlank()) {
+                return currentTag
+            }
+
+            current = outboundByTag[nextTag] ?: return nextTag
+        }
+
+        return null
+    }
+}
 
 val XrayJson = Json {
     explicitNulls = false
@@ -26,7 +65,7 @@ val XrayJson = Json {
 
 @Serializable
 data class LogConfig(
-    val loglevel: String? = null, // debug | info | warning | error | none
+    val loglevel: LogLevel? = null,
     val access: String? = null,
     val error: String? = null,
 )

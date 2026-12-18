@@ -24,10 +24,12 @@ import okio.IOException
 import ru.deltadelete.fastikvpn.R
 import ru.deltadelete.fastikvpn.data.xray.Inbound
 import ru.deltadelete.fastikvpn.data.xray.LogConfig
+import ru.deltadelete.fastikvpn.data.xray.LogLevel
 import ru.deltadelete.fastikvpn.data.xray.MasqueSettings
 import ru.deltadelete.fastikvpn.data.xray.MasqueTransportSettings
 import ru.deltadelete.fastikvpn.data.xray.Network
 import ru.deltadelete.fastikvpn.data.xray.Outbound
+import ru.deltadelete.fastikvpn.data.xray.Policy
 import ru.deltadelete.fastikvpn.data.xray.RealitySettings
 import ru.deltadelete.fastikvpn.data.xray.Security
 import ru.deltadelete.fastikvpn.data.xray.Sockopt
@@ -63,6 +65,8 @@ class XrayService : VpnService() {
 
     private var tun: ParcelFileDescriptor? = null
 
+    private var activeConfig: XrayConfig? = null
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> startTunnel()
@@ -83,12 +87,12 @@ class XrayService : VpnService() {
         startJob = serviceScope.launch {
             try {
                 // todo
-                val config = SampleConfig
-                val configJson = runCatching { XrayJson.encodeToString(config) }.getOrElse {
+                activeConfig = SampleConfig
+                val configJson = runCatching { XrayJson.encodeToString(activeConfig) }.getOrElse {
                     throw VpnException(VpnErrorKind.BadConfig, it)
                 }
                 tun = runCatching {
-                    createTunnelBuilder(config).establish()
+                    createTunnelBuilder(activeConfig!!).establish()
                 }.getOrNull() ?: throw VpnException(VpnErrorKind.TunnelCreationFailed)
 
                 try {
@@ -189,6 +193,7 @@ class XrayService : VpnService() {
             var lastTick = startedAt
             var totalUpload = 0L
             var totalDownload = 0L
+            val outbound = activeConfig?.resolveTerminalOutboundTag() ?: "proxy"
 
             while (isActive) {
                 delay(1000.milliseconds)
@@ -197,7 +202,7 @@ class XrayService : VpnService() {
                 val raw = withContext(Dispatchers.IO) {
                     xrayCore.queryTraffic()
                 }
-                val delta = TrafficStatsParser.parse(raw)
+                val delta = TrafficStatsParser.parse(raw, outbound)
                 val intervalMs = (now - lastTick).coerceAtLeast(1)
                 lastTick = now
 
@@ -284,7 +289,7 @@ class XrayService : VpnService() {
 }
 
 private val SampleConfig = XrayConfig(
-    log = LogConfig(loglevel = "info", access = "none"),
+    log = LogConfig(loglevel = LogLevel.Info, access = "none"),
     outbounds = listOf(
         Outbound.Vless(
             tag = "proxy",
@@ -339,5 +344,6 @@ private val SampleConfig = XrayConfig(
             settings = SocksSettings(auth = SocksAuth.NoAuth, udp = true, ip = "127.0.0.1")
         ),
         Inbound.Tun()
-    )
+    ),
+    policy = Policy.SYSTEM_STATS_ENABLED
 )

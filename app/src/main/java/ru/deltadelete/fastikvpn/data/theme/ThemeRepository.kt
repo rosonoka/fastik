@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import ru.deltadelete.fastikvpn.ui.theme.AppTheme
+import ru.deltadelete.fastikvpn.data.settings.AppTheme
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 

@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.deltadelete.fastikvpn.data.LocaleHelper
+import ru.deltadelete.fastikvpn.data.settings.AppTheme
 import ru.deltadelete.fastikvpn.data.theme.ThemeRepository
 import ru.deltadelete.fastikvpn.ui.pages.Language
-import ru.deltadelete.fastikvpn.ui.theme.AppTheme
 import javax.inject.Inject
 
 @HiltViewModel
