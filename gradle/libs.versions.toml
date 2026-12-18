@@ -20,6 +20,7 @@ ksp = "2.3.12"
 material3 = "1.5.0-beta01"
 appcompat = "1.8.0"
 xray = "26.12.2"
+navigationReimagined = "1.5.0"
 splashscreen = "1.2.0"
 
 [libraries]
@@ -46,6 +47,7 @@ androidx-compose-material-icons-core = { group = "androidx.compose.material", na
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended", version.ref = "icons" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
 
 dagger-hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 dagger-compiler = { group = "com.google.dagger", name = "dagger-compiler", version.ref = "hilt" }
@@ -62,10 +64,15 @@ ktor-client-loggging = { group = "io.ktor", name = "ktor-client-logging", versio
 ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
+navigation-reimagined = { group = "dev.olshevski.navigation", name = "reimagined", version.ref = "navigationReimagined" }
+navigation-reimagined-hilt = { group = "dev.olshevski.navigation", name = "reimagined-hilt", version.ref = "navigationReimagined" }
+navigation-reimagined-material3 = { group = "dev.olshevski.navigation", name = "reimagined-material3", version.ref = "navigationReimagined" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kotlin-parcelize = { id = "kotlin-parcelize" }
 
 google-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 google-hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
