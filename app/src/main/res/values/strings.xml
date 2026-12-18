@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">FastikVPN</string>
+    <string name="app_name" translatable="false">FastikVPN</string>
     <string name="state_connected">Connected</string>
     <string name="state_not_connected">Not connected</string>
     <string name="desc_connect_button">Connect button</string>
@@ -15,7 +15,7 @@
     <string name="dynamic_theme_toggle_desc">Enables Material 3 dynamic colors</string>
     <string name="settings_group_theme_theme_picker_title">Variant</string>
     <string name="language">Language</string>
-    <string name="state_connecting">Connecting...</string>
+    <string name="state_connecting">Connecting…</string>
     <string name="vpn_channel_name">VPN Status</string>
     <string name="vpn_notification_title">FastikVPN</string>
     <string name="vpn_notification_text">VPN-tunnel is on</string>
@@ -28,4 +28,24 @@
     <string name="error_kind_tunnel_creation_failed">Failed to create tunnel</string>
     <string name="title_dialog_error">Error</string>
     <string name="ok">OK</string>
+    <string name="nav_label_connect_page">Connect</string>
+    <string name="nav_label_subscriptions_page">Subscriptions</string>
+    <string name="nav_label_settings_page">Settings</string>
+    <string name="nav_title_connect_page" translatable="false">FastikVPN</string>
+    <string name="nav_title_subscriptions_page">Subscriptions</string>
+    <string name="nav_title_settings_page">Settings</string>
+    <string name="label_stats_address">Address</string>
+    <string name="label_stats_time">Time</string>
+    <string name="label_stats_connection">Connection</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="label_stats_traffic">Traffic</string>
+    <string name="label_stats_download">Download</string>
+    <string name="label_stats_upload">Upload</string>
+    <string name="label_total">Total: %s</string>
+    <string name="unit_bytes">B</string>
+    <string name="unit_kilobytes">KB</string>
+    <string name="unit_megabytes">MB</string>
+    <string name="unit_gigabytes">GB</string>
+    <string name="unit_terabytes">TB</string>
+    <string name="traffic_size_format">%1$s %2$s</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!--    <color name="splash_background">#180428</color>-->
+<!--    <color name="splash_icon">#FFFFFF</color>-->
+<!--    <color name="splash_icon_background">#68548D</color>-->
+    <color name="splash_background">@color/md_theme_dark_surface</color>
+    <color name="splash_icon">@color/md_theme_dark_background</color>
+    <color name="splash_icon_background">@color/md_theme_dark_on_surface</color>
+</resources>

@@ -70,6 +70,7 @@ val downloadLibv2raySources = tasks.register<DownloadAarTask>(
 dependencies {
     implementation(files(downloadLibv2ray.flatMap { it.outputFile }))
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.datastore.preferences)

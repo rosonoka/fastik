@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Set this as your launcher activity's theme in AndroidManifest.xml. -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_icon_monochrome</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
+        <!-- Your app's normal theme, applied once the splash screen is gone. -->
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>
