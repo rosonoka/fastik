@@ -96,6 +96,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlin.reflect)
     implementation(libs.dagger.hilt.android)
@@ -115,7 +117,10 @@ dependencies {
     implementation(libs.navigation.reimagined.material3)
     implementation(libs.navigation.reimagined.hilt)
 
+    implementation(libs.reorderable)
+
     ksp(libs.dagger.hilt.compiler)
+    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
 

@@ -5,6 +5,13 @@ import android.os.Parcelable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -29,6 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import dev.olshevski.navigation.reimagined.NavBackHandler
+import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.NavHost
 import dev.olshevski.navigation.reimagined.rememberNavController
 import kotlinx.parcelize.Parcelize
@@ -66,42 +75,65 @@ fun BuildContent(
         CompositionLocalProvider(LocalAppBarState provides appBarState) {
 
             val controller =
-                rememberNavController<TopLevelDestination>(startDestination = TopLevelDestination.Connect)
+                rememberNavController<AppDestination>(startDestination = TopLevelDestination.Connect)
             val currentDestination = controller.backstack.entries.last().destination
             val rootDests = remember { TopLevelDestination.getEntries() }
 
             LaunchedEffect(currentDestination) {
                 appBarState.title = resources.getString(currentDestination.title)
+                appBarState.showBackButton = currentDestination.showBackButton
+                appBarState.showBottomBar = currentDestination.showNavBar
             }
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
-                    TitleBar()
+                    TitleBar(controller)
                 },
+                floatingActionButton = appBarState.fab,
+                floatingActionButtonPosition = appBarState.fabPosition,
                 bottomBar = {
-                    if (appBarState.showBottomBar) {
+                    AnimatedVisibility(
+                        appBarState.showBottomBar,
+                        enter = fadeIn(animationSpec = tween(200)) +
+                                slideInVertically(animationSpec = tween(200)) { it / 2},
+                        exit = fadeOut(animationSpec = tween(150)) +
+                                slideOutVertically(animationSpec = tween(150)) { it / 2}
+                    ) {
                         BottomBar(controller, currentDestination, rootDests)
                     }
                 }
             ) { innerPadding ->
+                NavBackHandler(controller)
                 NavHost(
                     controller,
                     modifier = Modifier.padding(innerPadding)
                 ) { destination ->
-                    destination.compose()
+                    destination.compose(controller)
                 }
             }
         }
     }
 }
 
+interface AppDestination : Parcelable {
+    @get:StringRes
+    val title: Int
+    val showBackButton: Boolean
+    val showNavBar: Boolean
+
+    @Composable
+    fun compose(navController: NavController<AppDestination>)
+}
+
 sealed class TopLevelDestination(
     val label: Int,
-    val title: Int,
+    override val title: Int,
     val icon: () -> ImageVector,
     val selectedIcon: () -> ImageVector,
-) : Parcelable {
+    override val showBackButton: Boolean = false,
+    override val showNavBar: Boolean = true,
+) : AppDestination {
     val hidden: Boolean = false
 
     @Parcelize
@@ -112,7 +144,7 @@ sealed class TopLevelDestination(
         selectedIcon = { Icons.Rounded.PowerSettingsNew }
     ) {
         @Composable
-        override fun compose() {
+        override fun compose(navController: NavController<AppDestination>) {
             HomePage()
         }
     }
@@ -125,7 +157,7 @@ sealed class TopLevelDestination(
         selectedIcon = { Icons.Rounded.Storage }
     ) {
         @Composable
-        override fun compose() {
+        override fun compose(navController: NavController<AppDestination>) {
             Greeting(name = "Servers screen")
         }
     }
@@ -138,13 +170,10 @@ sealed class TopLevelDestination(
         selectedIcon = { Icons.Rounded.Settings }
     ) {
         @Composable
-        override fun compose() {
-            SettingsPage()
+        override fun compose(navController: NavController<AppDestination>) {
+            SettingsPage(navController)
         }
     }
-
-    @Composable
-    abstract fun compose()
 
     companion object {
         @JvmStatic

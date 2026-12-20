@@ -13,15 +13,16 @@ import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.moveToTop
 import dev.olshevski.navigation.reimagined.navigate
 import dev.olshevski.navigation.reimagined.rememberNavController
+import ru.deltadelete.fastikvpn.AppDestination
 import ru.deltadelete.fastikvpn.TopLevelDestination
 import ru.deltadelete.fastikvpn.ui.theme.LocalCustomColors
 
 @Composable
 fun BottomBar(
-    controller: NavController<TopLevelDestination> = rememberNavController<TopLevelDestination>(
+    controller: NavController<AppDestination> = rememberNavController<AppDestination>(
         startDestination = TopLevelDestination.Connect
     ),
-    currentDestination: TopLevelDestination = controller.backstack.entries.last().destination,
+    currentDestination: AppDestination = controller.backstack.entries.last().destination,
     items: List<TopLevelDestination>
 ) {
     val customColors = LocalCustomColors.current
