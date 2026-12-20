@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package ru.deltadelete.fastikvpn.ui.pages
+package ru.deltadelete.fastikvpn.ui.pages.routing
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

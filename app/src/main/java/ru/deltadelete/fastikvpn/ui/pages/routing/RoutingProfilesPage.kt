@@ -1,4 +1,4 @@
-package ru.deltadelete.fastikvpn.ui.pages
+package ru.deltadelete.fastikvpn.ui.pages.routing
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -70,6 +70,7 @@ import ru.deltadelete.fastikvpn.database.dao.RoutingProfileDao
 import ru.deltadelete.fastikvpn.database.entity.RoutingProfile
 import ru.deltadelete.fastikvpn.ui.navigation.LocalAppBarState
 import ru.deltadelete.fastikvpn.ui.navigation.moveToTopOrNavigate
+import ru.deltadelete.fastikvpn.ui.pages.SettingsSubDestination
 import javax.inject.Inject
 
 @Composable

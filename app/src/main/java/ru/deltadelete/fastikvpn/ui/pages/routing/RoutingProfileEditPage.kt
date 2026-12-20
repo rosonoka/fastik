@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package ru.deltadelete.fastikvpn.ui.pages
+package ru.deltadelete.fastikvpn.ui.pages.routing
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +49,7 @@ import ru.deltadelete.fastikvpn.ui.component.LinkItem
 import ru.deltadelete.fastikvpn.ui.component.SingleChoiceDialog
 import ru.deltadelete.fastikvpn.ui.component.SingleTextInputDialog
 import ru.deltadelete.fastikvpn.ui.component.settingsGroup
+import ru.deltadelete.fastikvpn.ui.pages.SettingsSubDestination
 import javax.inject.Inject
 
 @Composable

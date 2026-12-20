@@ -1,4 +1,4 @@
-package ru.deltadelete.fastikvpn.ui.pages
+package ru.deltadelete.fastikvpn.ui.pages.routing
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons

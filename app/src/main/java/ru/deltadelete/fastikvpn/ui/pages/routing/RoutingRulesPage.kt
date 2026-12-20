@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
-package ru.deltadelete.fastikvpn.ui.pages
+package ru.deltadelete.fastikvpn.ui.pages.routing
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -79,6 +79,7 @@ import ru.deltadelete.fastikvpn.data.xray.Rule
 import ru.deltadelete.fastikvpn.data.xray.XrayJson
 import ru.deltadelete.fastikvpn.database.dao.RoutingProfileDao
 import ru.deltadelete.fastikvpn.ui.navigation.LocalAppBarState
+import ru.deltadelete.fastikvpn.ui.pages.SettingsSubDestination
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.util.UUID
