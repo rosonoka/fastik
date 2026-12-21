@@ -59,31 +59,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
 import dev.olshevski.navigation.reimagined.navigate
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import ru.deltadelete.fastikvpn.AppDestination
 import ru.deltadelete.fastikvpn.R
 import ru.deltadelete.fastikvpn.data.xray.Rule
 import ru.deltadelete.fastikvpn.data.xray.XrayJson
-import ru.deltadelete.fastikvpn.database.dao.RoutingProfileDao
 import ru.deltadelete.fastikvpn.ui.navigation.LocalAppBarState
 import ru.deltadelete.fastikvpn.ui.pages.SettingsSubDestination
+import ru.deltadelete.fastikvpn.viewmodel.pages.routing.RoutingRulesViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import java.util.UUID
-import javax.inject.Inject
 
 @Composable
 fun RoutingRulesPage(
@@ -386,48 +374,3 @@ private fun Rule.subtitle(): String {
     return parts.joinToString(" · ")
 }
 
-@HiltViewModel
-class RoutingRulesViewModel @Inject constructor(
-    private val dao: RoutingProfileDao,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    val profileId: Int = savedStateHandle["profile_id"]!!
-
-    /** null - профиль ещё грузится или удален */
-    val rules: StateFlow<List<Rule>?> = dao.getById(profileId)
-        .map { it?.profile?.rules }
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-    init {
-        viewModelScope.launch { ensureRuleIds() }
-    }
-
-    private suspend fun ensureRuleIds() {
-        val current = dao.getOnce(profileId) ?: return
-        if (current.profile.rules.none { it.ruleTag == null }) return
-        dao.modify(profileId) { p ->
-            p.copy(
-                profile = p.profile.copy(
-                    rules = p.profile.rules.map {
-                        if (it.ruleTag == null) it.copy(ruleTag = UUID.randomUUID().toString()) else it
-                    }
-                )
-            )
-        }
-    }
-
-    fun setRules(newRules: List<Rule>) {
-        viewModelScope.launch {
-            dao.modify(profileId) { it.copy(profile = it.profile.copy(rules = newRules)) }
-        }
-    }
-
-    fun deleteRule(ruleId: String) {
-        viewModelScope.launch {
-            dao.modify(profileId) { p ->
-                p.copy(profile = p.profile.copy(rules = p.profile.rules.filterNot { it.ruleTag == ruleId }))
-            }
-        }
-    }
-}

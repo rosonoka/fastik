@@ -165,14 +165,14 @@ private fun validateIp(line: String): FieldError? {
     return null
 }
 
-private fun isIpv4(s: String): Boolean {
+fun isIpv4(s: String): Boolean {
     val octets = s.split('.')
     return octets.size == 4 && octets.all { o ->
         o.isNotEmpty() && o.length <= 3 && o.all(Char::isDigit) && o.toInt() <= 255
     }
 }
 
-private fun isIpv6(s: String): Boolean =
+fun isIpv6(s: String): Boolean =
     s.count { it == ':' } in 2..7 &&
             s.all { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
 

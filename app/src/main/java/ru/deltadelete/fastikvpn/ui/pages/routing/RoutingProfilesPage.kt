@@ -52,26 +52,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.olshevski.navigation.reimagined.NavController
 import dev.olshevski.navigation.reimagined.hilt.hiltViewModel
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import ru.deltadelete.fastikvpn.AppDestination
 import ru.deltadelete.fastikvpn.R
-import ru.deltadelete.fastikvpn.data.settings.SettingsRepository
-import ru.deltadelete.fastikvpn.data.xray.Routing
-import ru.deltadelete.fastikvpn.database.dao.RoutingProfileDao
-import ru.deltadelete.fastikvpn.database.entity.RoutingProfile
 import ru.deltadelete.fastikvpn.ui.navigation.LocalAppBarState
 import ru.deltadelete.fastikvpn.ui.navigation.moveToTopOrNavigate
 import ru.deltadelete.fastikvpn.ui.pages.SettingsSubDestination
-import javax.inject.Inject
+import ru.deltadelete.fastikvpn.viewmodel.pages.routing.RoutingProfilesViewModel
 
 @Composable
 fun RoutingProfilesPage(
@@ -279,34 +268,3 @@ fun RoutingProfileCard(
     }
 }
 
-@HiltViewModel
-class RoutingProfilesViewModel @Inject constructor(
-    private val dao: RoutingProfileDao,
-    private val settingsRepository: SettingsRepository
-) : ViewModel() {
-    val profiles: StateFlow<List<RoutingProfile>> = dao.getAll()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    val currentProfile: StateFlow<Int> = settingsRepository.currentRoutingProfileId.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = 0
-    )
-
-    fun newProfile(name: String) {
-        viewModelScope.launch {
-            dao.upsert(RoutingProfile(name = name, profile = Routing()))
-        }
-    }
-
-    fun selectProfile(id: Int) {
-        viewModelScope.launch {
-            settingsRepository.saveCurrentRoutingProfileId(id)
-        }
-    }
-
-    fun deleteProfile(id: Int) {
-        viewModelScope.launch {
-            dao.deleteById(id)
-        }
-    }
-}
