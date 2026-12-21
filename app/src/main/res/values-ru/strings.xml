@@ -114,4 +114,27 @@
     <string name="rule_error_regexp">Некорректное регулярное выражение: %1$s</string>
     <string name="rule_error_ip">Некорректный IP или CIDR: %1$s</string>
     <string name="rule_error_port">Некорректный порт или диапазон: %1$s</string>
+    <string name="title_dns_page">DNS</string>
+    <string name="title_dns_page_desc">DNS-серверы, которые использует ядро</string>
+    <string name="dns_hint">Серверы опрашиваются в указанном порядке. Потяните за значок справа, чтобы изменить приоритет.</string>
+    <string name="dns_add_title">Добавить DNS-сервер</string>
+    <string name="dns_edit_title">Изменить DNS-сервер</string>
+    <string name="dns_field_label">Адрес сервера</string>
+    <string name="dns_field_hint">IP, https+local://1.1.1.1/dns-query, tcp://…, localhost</string>
+    <string name="dns_presets">Готовые варианты</string>
+    <string name="dns_delete">Удалить сервер</string>
+    <string name="dns_reset">Сбросить по умолчанию</string>
+    <string name="dns_reset_title">Сбросить DNS-серверы?</string>
+    <string name="dns_reset_message">Список серверов будет заменён на стандартный.</string>
+    <string name="dns_reset_confirm">Сбросить</string>
+    <string name="dns_kind_plain">Обычный DNS</string>
+    <string name="dns_kind_system">Системный резолвер</string>
+    <string name="dns_kind_doh">DNS over HTTPS, через маршрутизацию</string>
+    <string name="dns_kind_doh_local">DNS over HTTPS, напрямую</string>
+    <string name="dns_kind_tcp">DNS over TCP, через маршрутизацию</string>
+    <string name="dns_kind_tcp_local">DNS over TCP, напрямую</string>
+    <string name="dns_kind_quic_local">DNS over QUIC, напрямую</string>
+    <string name="dns_error_empty">Введите адрес сервера</string>
+    <string name="dns_error_format">Неподдерживаемый адрес. Используйте IP, localhost или URL со схемой https, https+local, tcp, tcp+local или quic+local</string>
+    <string name="dns_error_duplicate">Такой сервер уже есть в списке</string>
 </resources>

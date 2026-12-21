@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -239,6 +240,16 @@ fun LazyListScope.coreSettingsGroup(
                 navController.navigate(SettingsSubDestination.RoutingProfiles)
             }
         }
+
+        LinkItem(
+            title = stringResource(R.string.title_dns_page),
+            subtitle = stringResource(R.string.title_dns_page_desc),
+            icon = { Icon(Icons.Rounded.Dns, contentDescription = null) }
+        ) {
+            if (!navController.moveToTop { it == SettingsSubDestination.DnsSettings }) {
+                navController.navigate(SettingsSubDestination.DnsSettings)
+            }
+        }
     }
 }
 
@@ -328,5 +339,15 @@ sealed interface SettingsSubDestination : AppDestination {
                 )
             )
         }
+    }
+
+    @Parcelize
+    data object DnsSettings : SettingsSubDestination {
+        @IgnoredOnParcel override val title: Int = R.string.title_dns_page
+        @IgnoredOnParcel override val showBackButton: Boolean = true
+        @IgnoredOnParcel override val showNavBar: Boolean = false
+
+        @Composable
+        override fun compose(navController: NavController<AppDestination>) { DnsSettingsPage() }
     }
 }

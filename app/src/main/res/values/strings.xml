@@ -112,4 +112,27 @@
     <string name="rule_error_regexp">Invalid regular expression: %1$s</string>
     <string name="rule_error_ip">Invalid IP address or CIDR: %1$s</string>
     <string name="rule_error_port">Invalid port or range: %1$s</string>
+    <string name="title_dns_page">DNS</string>
+    <string name="title_dns_page_desc">DNS servers used by the core</string>
+    <string name="dns_hint">Servers are queried in the listed order. Drag the handle to change the priority.</string>
+    <string name="dns_add_title">Add DNS server</string>
+    <string name="dns_edit_title">Edit DNS server</string>
+    <string name="dns_field_label">Server address</string>
+    <string name="dns_field_hint">IP, https+local://1.1.1.1/dns-query, tcp://…, localhost</string>
+    <string name="dns_presets">Presets</string>
+    <string name="dns_delete">Delete server</string>
+    <string name="dns_reset">Reset to defaults</string>
+    <string name="dns_reset_title">Reset DNS servers?</string>
+    <string name="dns_reset_message">The server list will be replaced with the default one.</string>
+    <string name="dns_reset_confirm">Reset</string>
+    <string name="dns_kind_plain">Plain DNS</string>
+    <string name="dns_kind_system">System resolver</string>
+    <string name="dns_kind_doh">DNS over HTTPS, through routing</string>
+    <string name="dns_kind_doh_local">DNS over HTTPS, direct</string>
+    <string name="dns_kind_tcp">DNS over TCP, through routing</string>
+    <string name="dns_kind_tcp_local">DNS over TCP, direct</string>
+    <string name="dns_kind_quic_local">DNS over QUIC, direct</string>
+    <string name="dns_error_empty">Enter a server address</string>
+    <string name="dns_error_format">Unsupported address. Use an IP, localhost or a URL with https, https+local, tcp, tcp+local or quic+local</string>
+    <string name="dns_error_duplicate">This server is already in the list</string>
 </resources>
