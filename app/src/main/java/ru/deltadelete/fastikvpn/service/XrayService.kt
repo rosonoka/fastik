@@ -22,25 +22,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.IOException
 import ru.deltadelete.fastikvpn.R
-import ru.deltadelete.fastikvpn.data.xray.Inbound
-import ru.deltadelete.fastikvpn.data.xray.LogConfig
-import ru.deltadelete.fastikvpn.data.xray.LogLevel
-import ru.deltadelete.fastikvpn.data.xray.MasqueSettings
-import ru.deltadelete.fastikvpn.data.xray.MasqueTransportSettings
-import ru.deltadelete.fastikvpn.data.xray.Network
 import ru.deltadelete.fastikvpn.data.xray.Outbound
-import ru.deltadelete.fastikvpn.data.xray.Policy
-import ru.deltadelete.fastikvpn.data.xray.RealitySettings
-import ru.deltadelete.fastikvpn.data.xray.Security
-import ru.deltadelete.fastikvpn.data.xray.Sockopt
-import ru.deltadelete.fastikvpn.data.xray.SocksAuth
-import ru.deltadelete.fastikvpn.data.xray.SocksSettings
-import ru.deltadelete.fastikvpn.data.xray.StreamSettings
-import ru.deltadelete.fastikvpn.data.xray.TlsSettings
-import ru.deltadelete.fastikvpn.data.xray.VlessSettings
-import ru.deltadelete.fastikvpn.data.xray.WarpConfig
 import ru.deltadelete.fastikvpn.data.xray.XrayConfig
-import ru.deltadelete.fastikvpn.data.xray.XrayJson
+import ru.deltadelete.fastikvpn.data.xray.builder.XrayConfigBuilder
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -55,6 +39,9 @@ class XrayService : VpnService() {
 
     @Inject
     lateinit var xrayCore: XrayCore
+
+    @Inject
+    lateinit var configBuilder: XrayConfigBuilder
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -86,11 +73,11 @@ class XrayService : VpnService() {
 
         startJob = serviceScope.launch {
             try {
-                // todo
-                activeConfig = SampleConfig
-                val configJson = runCatching { XrayJson.encodeToString(activeConfig) }.getOrElse {
-                    throw VpnException(VpnErrorKind.BadConfig, it)
-                }
+                val (config, configJson) = configBuilder.build()
+                    .map { it to configBuilder.toJson(it) }.getOrElse { e ->
+                        throw VpnException(VpnErrorKind.BadConfig, e)
+                    }
+                activeConfig = config
                 tun = runCatching {
                     createTunnelBuilder(activeConfig!!).establish()
                 }.getOrNull() ?: throw VpnException(VpnErrorKind.TunnelCreationFailed)
@@ -104,7 +91,9 @@ class XrayService : VpnService() {
                 } catch (e: Exception) {
                     throw VpnException(VpnErrorKind.CoreStartFailed, e)
                 }
-                state.setServerAddr((SampleConfig.outbounds.first() as? Outbound.Vless)?.settings?.address)
+                val addr = activeConfig?.outbounds?.filterIsInstance<Outbound.Vless>()
+                    ?.first()?.settings?.address
+                state.setServerAddr(addr)
                 state.set(VpnState.Connected)
                 Log.i(TAG, "VPN connected")
                 startStatsCollection()
@@ -129,9 +118,7 @@ class XrayService : VpnService() {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
@@ -139,15 +126,10 @@ class XrayService : VpnService() {
     }
 
     private fun createTunnelBuilder(config: XrayConfig): Builder {
-        val builder = Builder()
-            .setSession(getString(R.string.app_name))
-            .setMtu(MTU)
+        val builder = Builder().setSession(getString(R.string.app_name)).setMtu(MTU)
             .addAddress(DEFAULT_TUN_IP4, DEFAULT_TUN_PREFIX4)
-            .addAddress(DEFAULT_TUN_IP6, DEFAULT_TUN_PREFIX6)
-            .addRoute("0.0.0.0", 0)
-            .addRoute("::", 0)
-            .addDnsServer(DEFAULT_DNS4)
-            .addDnsServer(FALLBACK_DNS4)
+            .addAddress(DEFAULT_TUN_IP6, DEFAULT_TUN_PREFIX6).addRoute("0.0.0.0", 0)
+            .addRoute("::", 0).addDnsServer(DEFAULT_DNS4).addDnsServer(FALLBACK_DNS4)
 
         try {
             builder.addDisallowedApplication(packageName)
@@ -175,7 +157,7 @@ class XrayService : VpnService() {
 
             closeTunnel()
             Log.i(TAG, "Stopping: TUN closed")
-            // activeConfig = null
+            activeConfig = null
             state.setServerAddr(null)
             state.resetStats()
             state.set(VpnState.Disconnected)
@@ -234,7 +216,8 @@ class XrayService : VpnService() {
     private fun redact(text: String?): String {
         var result = text ?: return "no message"
         // val config = activeConfig ?: return result
-        val out = SampleConfig.outbounds.first { it.tag == "proxy" } as? Outbound.Vless
+        val out =
+            activeConfig?.outbounds?.filterIsInstance<Outbound.Vless>()?.first { it.tag == "proxy" }
         out?.let { out ->
             val toRedact = mutableListOf(out.settings.id)
             out.streamSettings?.realitySettings?.password?.let { toRedact += it }
@@ -287,63 +270,3 @@ class XrayService : VpnService() {
             Intent(context, XrayService::class.java).setAction(ACTION_STOP)
     }
 }
-
-private val SampleConfig = XrayConfig(
-    log = LogConfig(loglevel = LogLevel.Info, access = "none"),
-    outbounds = listOf(
-        Outbound.Vless(
-            tag = "proxy",
-            settings = VlessSettings(
-                address = "127.0.0.1",
-                port = 443,
-                id = "01a26b60-b9ca-7f02-8be1-5b1a9444249d",
-                flow = "xtls-rprx-vision",
-                encryption = "none"
-            ),
-            streamSettings = StreamSettings(
-                method = Network.Raw,
-                security = Security.Reality,
-                realitySettings = RealitySettings(
-                    serverName = "www.apple.com",
-                    password = "ZUf7bz630jMd3ORFMsBuWXizzwHTm8x0/UQ2QfqJyEQ=",
-                    shortId = "308999841573",
-                    spiderX = "/Y7NVXRH11cAaWvzbE053vw",
-                    fingerprint = "firefox"
-                ),
-                sockopt = Sockopt(dialerProxy = "warp")
-            ),
-        ),
-        Outbound.Masque(
-            tag = "warp",
-            settings = MasqueSettings(
-                address = "162.159.198.2",
-                port = 443,
-                remoteDNS = listOf("1.1.1.1", "2606:4700:4700::1111")
-            ),
-            streamSettings = StreamSettings(
-                method = Network.Masque,
-                security = Security.Tls,
-                tlsSettings = TlsSettings(serverName = "www.apple.com", alpn = listOf("h3")),
-                masqueSettings = MasqueTransportSettings(
-                    warp = WarpConfig(
-                        privateKey = "F5QhTx5DxDbYVwRtlQS0fw==...",
-                        publicKey = "YPx75dGKOBBoiv0NXj5SVg...",
-                        address = listOf("172.16.0.2/32", "2606:4700:110:8a36::2/128")
-                    )
-                )
-            )
-        ),
-        Outbound.Direct,
-        Outbound.Block
-    ),
-    inbounds = listOf(
-        Inbound.Socks(
-            tag = "inbound-socks",
-            address = "127.0.0.1",
-            port = 1080,
-            settings = SocksSettings(auth = SocksAuth.NoAuth, udp = true, ip = "127.0.0.1")
-        ),
-        Inbound.Tun()
-    ),
-    policy = Policy.SYSTEM_STATS_ENABLED
-)

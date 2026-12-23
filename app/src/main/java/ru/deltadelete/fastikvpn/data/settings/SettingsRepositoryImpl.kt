@@ -64,6 +64,9 @@ class SettingsRepositoryImpl(
     override val accountToken: Flow<String?> =
         context.dataStore.data.map { preferences -> preferences[ACCOUNT_TOKEN_KEY] }
 
+    override val warp: Flow<WarpSettings> =
+        context.dataStore.data.map { preferences -> preferences[WARP_KEY].toWarpSettings() }
+
     override suspend fun saveTheme(theme: AppTheme) {
         context.dataStore.edit { preferences ->
             preferences[THEME_KEY] = theme.name
@@ -114,6 +117,26 @@ class SettingsRepositoryImpl(
         }
     }
 
+    override suspend fun updateWarp(block: (WarpSettings) -> WarpSettings) {
+        context.dataStore.edit { preferences ->
+            val updated = block(preferences[WARP_KEY].toWarpSettings())
+            preferences[WARP_KEY] = XrayJson.encodeToString(updated)
+        }
+    }
+
+    private fun String?.toWarpSettings(): WarpSettings {
+        if (this == null) return WarpSettings()
+        return try {
+            XrayJson.decodeFromString<WarpSettings>(this)
+        } catch (e: SerializationException) {
+            Log.e(TAG, "Failed to deserialize settings key `warp`", e)
+            WarpSettings()
+        } catch (e: IllegalArgumentException) {
+            Log.e(TAG, "Deserialized value is not a valid ${WarpSettings::class.qualifiedName}", e)
+            WarpSettings()
+        }
+    }
+
     companion object {
         private const val TAG = "Fastik.Settings"
         private val THEME_KEY = stringPreferencesKey("app_theme")
@@ -121,5 +144,6 @@ class SettingsRepositoryImpl(
         private val CONNECTION_KEY = intPreferencesKey("current_connection_id")
         private val DNS_KEY = stringPreferencesKey("dns")
         private val ACCOUNT_TOKEN_KEY = stringPreferencesKey("account_token")
+        private val WARP_KEY = stringPreferencesKey("warp")
     }
 }

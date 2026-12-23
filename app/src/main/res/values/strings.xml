@@ -224,4 +224,25 @@
     <string name="account_saved_forget">Forget</string>
     <string name="account_error_text">%1$s</string>
     <string name="account_error_unknown">Something went wrong</string>
+    <string name="title_warp_page">WARP</string>
+    <string name="title_warp_page_desc">Chain the connection through Cloudflare WARP</string>
+    <string name="warp_enable_title">Use WARP</string>
+    <string name="warp_enable_desc">The selected connection will be established through WARP</string>
+    <string name="warp_enable_blocked">Fill in the keys and addresses below to enable WARP</string>
+    <string name="warp_section_transport">Transport</string>
+    <string name="warp_transport_http2">HTTP/2</string>
+    <string name="warp_transport_http3">HTTP/3 (QUIC)</string>
+    <string name="warp_section_connection">Connection</string>
+    <string name="warp_field_sni">SNI</string>
+    <string name="warp_hint_sni">Server name in the TLS handshake with the WARP endpoint</string>
+    <string name="warp_field_private_key">Private key</string>
+    <string name="warp_field_public_key">Public key</string>
+    <string name="warp_show_key">Show key</string>
+    <string name="warp_hide_key">Hide key</string>
+    <string name="warp_field_addresses">Interface addresses</string>
+    <string name="warp_hint_addresses">One per line, for example 172.16.0.2/32</string>
+    <string name="warp_error_sni">Enter a server name without spaces</string>
+    <string name="warp_error_key">This does not look like a valid key</string>
+    <string name="warp_error_addresses">Use IP addresses with a prefix, one per line</string>
+    <string name="warp_note_reconnect">Changes apply the next time the VPN connects.</string>
 </resources>

@@ -228,4 +228,25 @@
     <string name="account_saved_forget">Забыть</string>
     <string name="account_error_text">%1$s</string>
     <string name="account_error_unknown">Что-то пошло не так</string>
+    <string name="title_warp_page">WARP</string>
+    <string name="title_warp_page_desc">Подключаться через Cloudflare WARP</string>
+    <string name="warp_enable_title">Использовать WARP</string>
+    <string name="warp_enable_desc">Выбранное подключение будет устанавливаться через WARP</string>
+    <string name="warp_enable_blocked">Чтобы включить WARP, заполните ключи и адреса ниже</string>
+    <string name="warp_section_transport">Транспорт</string>
+    <string name="warp_transport_http2">HTTP/2</string>
+    <string name="warp_transport_http3">HTTP/3 (QUIC)</string>
+    <string name="warp_section_connection">Соединение</string>
+    <string name="warp_field_sni">SNI</string>
+    <string name="warp_hint_sni">Имя сервера в TLS-рукопожатии с точкой входа WARP</string>
+    <string name="warp_field_private_key">Приватный ключ</string>
+    <string name="warp_field_public_key">Публичный ключ</string>
+    <string name="warp_show_key">Показать ключ</string>
+    <string name="warp_hide_key">Скрыть ключ</string>
+    <string name="warp_field_addresses">Адреса интерфейса</string>
+    <string name="warp_hint_addresses">По одному в строке, например 172.16.0.2/32</string>
+    <string name="warp_error_sni">Введите имя сервера без пробелов</string>
+    <string name="warp_error_key">Это не похоже на корректный ключ</string>
+    <string name="warp_error_addresses">Укажите IP-адреса с префиксом, по одному в строке</string>
+    <string name="warp_note_reconnect">Изменения применятся при следующем подключении VPN.</string>
 </resources>

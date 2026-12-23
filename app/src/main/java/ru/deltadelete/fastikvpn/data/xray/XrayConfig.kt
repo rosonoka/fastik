@@ -14,6 +14,7 @@ data class XrayConfig(
     val stats: Stats? = Stats(),
     @EncodeDefault
     val dns: Dns? = Dns(),
+    val routing: Routing? = null,
     val policy: Policy? = null,
 ) {
     /**

@@ -9,10 +9,12 @@ interface SettingsRepository {
     val currentConnectionId: Flow<Int>
     val dns: Flow<Dns>
     val accountToken: Flow<String?>
+    val warp: Flow<WarpSettings>
 
     suspend fun saveTheme(theme: AppTheme)
     suspend fun saveCurrentRoutingProfileId(id: Int)
     suspend fun saveCurrentConnectionId(id: Int)
     suspend fun updateDns(block: (Dns) -> Dns)
     suspend fun saveAccountToken(token: String?)
+    suspend fun updateWarp(block: (WarpSettings) -> WarpSettings)
 }

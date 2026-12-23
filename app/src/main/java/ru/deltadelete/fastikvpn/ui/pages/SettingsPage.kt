@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.AutoMode
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.ExposedDropdownMenu
@@ -250,6 +251,16 @@ fun LazyListScope.coreSettingsGroup(
                 navController.navigate(SettingsSubDestination.DnsSettings)
             }
         }
+
+        LinkItem(
+            title = stringResource(R.string.title_warp_page),
+            subtitle = stringResource(R.string.title_warp_page_desc),
+            icon = { Icon(Icons.Rounded.Cloud, contentDescription = null) }
+        ) {
+            if (!navController.moveToTop { it == SettingsSubDestination.Warp }) {
+                navController.navigate(SettingsSubDestination.Warp)
+            }
+        }
     }
 }
 
@@ -350,6 +361,17 @@ sealed interface SettingsSubDestination : AppDestination {
         @Composable
         override fun compose(navController: NavController<AppDestination>) { DnsSettingsPage() }
     }
+
+    @Parcelize
+    data object Warp : SettingsSubDestination {
+        @IgnoredOnParcel override val title: Int = R.string.title_warp_page
+        @IgnoredOnParcel override val showBackButton: Boolean = true
+        @IgnoredOnParcel override val showNavBar: Boolean = false
+
+        @Composable
+        override fun compose(navController: NavController<AppDestination>) { WarpSettingsPage() }
+    }
+
 //
 //    @Parcelize
 //    data object About : SettingsSubDestination {
