@@ -209,7 +209,7 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun <T> ConnectedChoiceRow(
+internal fun <T> ConnectedChoiceRow(
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,

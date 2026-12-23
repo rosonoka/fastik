@@ -8,7 +8,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ru.deltadelete.fastikvpn.database.AppDatabase
+import ru.deltadelete.fastikvpn.database.MIGRATION_1_2
+import ru.deltadelete.fastikvpn.database.dao.ConnectionDao
 import ru.deltadelete.fastikvpn.database.dao.RoutingProfileDao
+import ru.deltadelete.fastikvpn.database.dao.SubscriptionDao
 import javax.inject.Singleton
 
 @Module
@@ -21,11 +24,23 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "app_database.db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 
     @Provides
     fun provideRoutingProfileDao(db: AppDatabase): RoutingProfileDao {
         return db.routingProfileDao()
+    }
+
+    @Provides
+    fun provideSubscriptionDao(db: AppDatabase): SubscriptionDao {
+        return db.subscriptionDao()
+    }
+
+    @Provides
+    fun provideConnectionDao(db: AppDatabase): ConnectionDao {
+        return db.connectionDao()
     }
 }

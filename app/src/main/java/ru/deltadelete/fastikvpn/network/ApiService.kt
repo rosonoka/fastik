@@ -9,7 +9,8 @@ interface ApiService {
     suspend fun register(
         login: String,
         password: String,
-        nicename: String,
+        name: String,
+        /** hex: 0xFFFFFF */
         color: UInt,
         registerCode: String,
     ): Result<RegisterResponse>

@@ -47,6 +47,7 @@ import ru.deltadelete.fastikvpn.ui.navigation.BottomBar
 import ru.deltadelete.fastikvpn.ui.navigation.LocalAppBarState
 import ru.deltadelete.fastikvpn.ui.navigation.TitleBar
 import ru.deltadelete.fastikvpn.ui.pages.SettingsPage
+import ru.deltadelete.fastikvpn.ui.pages.connections.ConnectionsPage
 import ru.deltadelete.fastikvpn.viewmodel.pages.SettingsViewModel
 import ru.deltadelete.fastikvpn.ui.theme.FastikVPNTheme
 
@@ -158,7 +159,7 @@ sealed class TopLevelDestination(
     ) {
         @Composable
         override fun compose(navController: NavController<AppDestination>) {
-            Greeting(name = "Servers screen")
+            ConnectionsPage(navController)
         }
     }
 

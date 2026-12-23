@@ -350,4 +350,14 @@ sealed interface SettingsSubDestination : AppDestination {
         @Composable
         override fun compose(navController: NavController<AppDestination>) { DnsSettingsPage() }
     }
+//
+//    @Parcelize
+//    data object About : SettingsSubDestination {
+//        @IgnoredOnParcel override val title: Int = R.string.title_about_page
+//        @IgnoredOnParcel override val showBackButton: Boolean = true
+//        @IgnoredOnParcel override val showNavBar: Boolean = false
+//
+//        @Composable
+//        override fun compose(navController: NavController<AppDestination>) { AboutPage() }
+//    }
 }
